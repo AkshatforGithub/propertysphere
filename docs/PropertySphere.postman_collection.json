@@ -1,0 +1,1250 @@
+{
+  "info": {
+    "name": "PropertySphere API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Listings, location search, inquiries, viewings, applications, leases, rent, deposits, maintenance and documents. Money is integer cents. Errors share one shape: `{ error: { code, message, details? }, requestId }`; every response carries `x-request-id`. Identity is the `x-demo-user` header (demo accounts). Approval only reserves a unit: a lease becomes a tenancy when the tenant signs and pays the deposit."
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000"
+    },
+    {
+      "key": "viewingSlot",
+      "value": "2027-01-05T17:00:00Z"
+    },
+    {
+      "key": "moveIn",
+      "value": "2027-02-01"
+    },
+    {
+      "key": "documentId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Search",
+      "item": [
+        {
+          "name": "Search live listings by location, size and price",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "content-type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/listings",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "listings"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Listing details (drafts only for managers); includes the caller's own inquiries, viewings and application",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "content-type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-demo-user",
+                "value": "u-lena"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/listings/LST-1001",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "listings",
+                "LST-1001"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Area analytics: live supply, median rent and rent per sq ft by bedrooms",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "content-type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/area-stats",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "area-stats"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Properties",
+      "item": [
+        {
+          "name": "Create a draft listing for a unit you manage",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "content-type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-demo-user",
+                "value": "u-olivia"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/listings",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "listings"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"unit_id\": \"U-S2\",\n  \"title\": \"Studio with workspace nook\",\n  \"description\": \"Bright studio\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Publish, pause or close a listing (reserved/let only come from the lease workflow)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "content-type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-demo-user",
+                "value": "u-marcus"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/listings/LST-1010/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "listings",
+                "LST-1010",
+                "status"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"live\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Properties you manage (owner: own, broker: assigned, admin: all)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "content-type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-demo-user",
+                "value": "u-olivia"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/properties",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "properties"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Add a property (owner or admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "content-type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-demo-user",
+                "value": "u-olivia"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/properties",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "properties"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Eastside Flats\",\n  \"address\": \"12 Cesar Chavez St\",\n  \"city\": \"Austin\",\n  \"kind\": \"apartment\",\n  \"lat\": 30.258,\n  \"lng\": -97.725,\n  \"purchase_price_cents\": 95000000,\n  \"broker_id\": \"u-priya\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Property with units, open listing and current lease per unit",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "content-type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-demo-user",
+                "value": "u-olivia"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/properties/P-1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "properties",
+                "P-1"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Add a unit (deposit at most three months' rent)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "content-type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-demo-user",
+                "value": "u-olivia"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/properties/P-1/units",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "properties",
+                "P-1",
+                "units"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"label\": \"Apt 301\",\n  \"beds\": 1,\n  \"baths\": 1,\n  \"sqft\": 650,\n  \"rent_cents\": 155000,\n  \"deposit_cents\": 155000\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Prospects",
+      "item": [
+        {
+          "name": "Your inquiries (tenant) or those on listings you manage",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "content-type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-demo-user",
+                "value": "u-priya"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/inquiries",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "inquiries"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Ask about a listing (tenants)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "content-type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-demo-user",
+                "value": "u-jay"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/inquiries",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "inquiries"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"listing_id\": \"LST-1003\",\n  \"message\": \"Is parking included?\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Reply to an inquiry (property managers)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "content-type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-demo-user",
+                "value": "u-priya"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/inquiries/INQ-1001/reply",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "inquiries",
+                "INQ-1001",
+                "reply"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reply\": \"Yes, the yard is fully fenced.\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Viewings: your own, or on listings you manage",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "content-type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-demo-user",
+                "value": "u-priya"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/visits",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "visits"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Request a viewing slot (future, ≤60 days, on the hour/half hour; one booking per slot)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "content-type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-demo-user",
+                "value": "u-jay"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/visits",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "visits"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"listing_id\": \"LST-1003\",\n  \"slot\": \"{{viewingSlot}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Confirm, complete or cancel a viewing",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "content-type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-demo-user",
+                "value": "u-priya"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/visits/VIS-1001",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "visits",
+                "VIS-1001"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"confirmed\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Applications",
+      "item": [
+        {
+          "name": "Your applications, or those for units you manage (with income-to-rent ratio)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "content-type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-demo-user",
+                "value": "u-priya"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/applications",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "applications"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Apply for a live listing (one open application per person and unit)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "content-type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-demo-user",
+                "value": "u-jay"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/applications",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "applications"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"listing_id\": \"LST-1003\",\n  \"move_in\": \"{{moveIn}}\",\n  \"months\": 12,\n  \"household\": 1,\n  \"monthly_income_cents\": 450000,\n  \"note\": \"Quiet, no pets\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Approve or reject",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "content-type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-demo-user",
+                "value": "u-priya"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/applications/APP-1001/decision",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "applications",
+                "APP-1001",
+                "decision"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"decision\": \"approve\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Withdraw your open application",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "content-type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-demo-user",
+                "value": "u-lena"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/applications/APP-1001/withdraw",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "applications",
+                "APP-1001",
+                "withdraw"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Leases",
+      "item": [
+        {
+          "name": "Leases you hold (tenant) or manage, with overdue total and next payment",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "content-type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-demo-user",
+                "value": "u-sam"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/leases",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "leases"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Lease with rent schedule, payments, occupants, documents and deposit",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "content-type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-demo-user",
+                "value": "u-sam"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/leases/L-1001",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "leases",
+                "L-1001"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Sign a pending lease (sandbox e-signature, not binding) and pay the deposit",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "content-type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-demo-user",
+                "value": "u-lena"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/leases/L-2001/sign",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "leases",
+                "L-2001",
+                "sign"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"simulate\": \"ok\",\n  \"occupants\": []\n}"
+            }
+          }
+        },
+        {
+          "name": "Cancel an unsigned lease and release the unit",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "content-type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-demo-user",
+                "value": "u-priya"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/leases/L-2001/cancel",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "leases",
+                "L-2001",
+                "cancel"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Tenant changed plans\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Offer a renewal starting on the end date (rent rise ≤10%, one at a time)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "content-type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-demo-user",
+                "value": "u-priya"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/leases/L-1001/renew",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "leases",
+                "L-1001",
+                "renew"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"months\": 12,\n  \"rent_cents\": 236000\n}"
+            }
+          }
+        },
+        {
+          "name": "End an active lease; drops unbilled periods and relists the unit",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "content-type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-demo-user",
+                "value": "u-marcus"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/leases/L-1002/end",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "leases",
+                "L-1002",
+                "end"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Moving abroad\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Settle the deposit of an ended lease with itemised deductions (≤ held)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "content-type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-demo-user",
+                "value": "u-marcus"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/leases/L-1002/deposit",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "leases",
+                "L-1002",
+                "deposit"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"deductions\": [\n    {\n      \"reason\": \"Carpet cleaning\",\n      \"amount_cents\": 25000\n    }\n  ]\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Rent",
+      "item": [
+        {
+          "name": "Pay one rent period",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "content-type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-demo-user",
+                "value": "u-sam"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/rent/pay",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "rent",
+                "pay"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"schedule_id\": 4,\n  \"amount_cents\": 225000,\n  \"simulate\": \"ok\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Flip unpaid past-due periods to overdue and queue reminders (single statement, idempotent)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "content-type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-demo-user",
+                "value": "u-admin"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/rent/mark-overdue",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "rent",
+                "mark-overdue"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Maintenance",
+      "item": [
+        {
+          "name": "Requests: own (tenant), managed (owner/broker), all (facility/admin); urgent first",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "content-type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-demo-user",
+                "value": "u-carlos"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/maintenance",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "maintenance"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Report an issue (tenants only for the home they rent); urgent ones auto-assign to the least-loaded facility manager",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "content-type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-demo-user",
+                "value": "u-sam"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/maintenance",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "maintenance"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"unit_id\": \"U-102\",\n  \"title\": \"Dishwasher not draining\",\n  \"description\": \"Water stays in the bottom after a cycle.\",\n  \"category\": \"appliance\",\n  \"priority\": \"normal\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Assign, start, resolve (with cost), close or cancel",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "content-type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-demo-user",
+                "value": "u-carlos"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/maintenance/MR-1001",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "maintenance",
+                "MR-1001"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"resolved\",\n  \"cost_cents\": 8500,\n  \"resolution\": \"Replaced the trap and seal\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Documents",
+      "item": [
+        {
+          "name": "Documents of a property or lease that the caller may open",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "content-type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-demo-user",
+                "value": "u-lena"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/documents",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "documents"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Upload (PDF/PNG/JPEG/text, ≤2 MB) to a property or lease",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "x-demo-user",
+                "value": "u-olivia"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/documents",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "documents"
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "kind",
+                  "value": "inspection",
+                  "type": "text"
+                },
+                {
+                  "key": "visibility",
+                  "value": "staff",
+                  "type": "text"
+                },
+                {
+                  "key": "property_id",
+                  "value": "P-1",
+                  "type": "text"
+                },
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": ""
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Download; every attempt is logged with the reason",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "content-type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-demo-user",
+                "value": "u-lena"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/documents/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "documents"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Operations",
+      "item": [
+        {
+          "name": "Current user; tenants get tenancy = active only with a signed, running lease",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "content-type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-demo-user",
+                "value": "u-lena"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "me"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Occupancy, yields, NOI, valuation, arrears ageing and repair cost, with assumptions",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "content-type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-demo-user",
+                "value": "u-olivia"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/analytics",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "analytics"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Incident checks: overlaps, availability, exposure, payment mismatch, duplicates, stuck leases, failures, denied access",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "content-type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-demo-user",
+                "value": "u-admin"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/integrity",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "integrity"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Append-only audit trail (paginated)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "content-type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-demo-user",
+                "value": "u-admin"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/audit",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "audit"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Email/SMS sandbox outbox (own; admin sees all)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "content-type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-demo-user",
+                "value": "u-sam"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/notifications",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "notifications"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Health and database check",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "content-type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/health",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "health"
+              ]
+            }
+          }
+        },
+        {
+          "name": "This document",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "content-type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/openapi",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "openapi"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

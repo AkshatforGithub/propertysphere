@@ -2,7 +2,7 @@ import { z } from "zod";
 import { audit, pool, q, q1, tx, type Db } from "./db";
 import { ApiError, conflict, forbidden, notFound, unprocessable } from "./http";
 import { leaseFor } from "./access";
-import { charge, ProviderError, type Simulate } from "./sandbox";
+import { charge, ProviderError } from "./sandbox";
 import { notify } from "./notify";
 import type { User } from "./auth";
 

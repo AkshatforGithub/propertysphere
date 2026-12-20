@@ -1,26 +1,53 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* Open House: white space, one deep teal accent, warm greys, soft rounded cards. */
+@theme {
+  --color-teal: #0f766e;
+  --color-teal-deep: #115e59;
+  --color-teal-soft: #e6f4f2;
+  --color-ink: #1c1917;
+  --color-muted: #6b625c;
+  --color-line: #e7e2dd;
+  --color-paper: #faf8f6;
+  --color-good: #15803d;
+  --color-warn: #b45309;
+  --color-bad: #b91c1c;
+  --font-sans: var(--font-inter), system-ui, sans-serif;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+html, body { background: #fff; color: var(--color-ink); }
+body { font-family: var(--font-sans); }
+:focus-visible { outline: 2px solid var(--color-teal); outline-offset: 2px; border-radius: 6px; }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+@utility card {
+  background: #fff;
+  border: 1px solid var(--color-line);
+  border-radius: 16px;
+}
+@utility btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  border-radius: 10px; padding: 8px 14px; font-size: 14px; font-weight: 600;
+  border: 1px solid var(--color-line); background: #fff; color: var(--color-ink);
+  transition: background .15s, border-color .15s;
+  &:hover { background: var(--color-paper); }
+  &:disabled { opacity: .5; cursor: not-allowed; }
+}
+@utility btn-primary {
+  background: var(--color-teal); border-color: var(--color-teal); color: #fff;
+  &:hover { background: var(--color-teal-deep); }
+}
+@utility btn-danger {
+  color: var(--color-bad); border-color: #f3c9c9;
+  &:hover { background: #fdf2f2; }
+}
+@utility field {
+  width: 100%; border: 1px solid var(--color-line); border-radius: 10px; padding: 9px 12px; font-size: 15px; background: #fff;
+  &:focus { outline: 2px solid var(--color-teal); outline-offset: 0; border-color: transparent; }
+}
+@utility label {
+  display: block; font-size: 13px; font-weight: 600; color: var(--color-muted); margin-bottom: 4px;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
-}
+@keyframes toast-in { from { transform: translateY(8px); opacity: 0; } to { transform: none; opacity: 1; } }
+.toast { animation: toast-in .2s ease-out; }
